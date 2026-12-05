@@ -3,6 +3,7 @@
 [![GSC on GitHub Marketplace](https://img.shields.io/badge/Marketplace-GSC%20Security%20Audit-blue)](https://github.com/marketplace/actions/gsc-security-audit)
 [![Plugin Security Scan](https://github.com/poliakarmai/gsc/actions/workflows/plugin-scan.yml/badge.svg)](https://github.com/poliakarmai/gsc/actions/workflows/plugin-scan.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![poliakarmai/gsc MCP server](https://glama.ai/mcp/servers/poliakarmai/gsc/badges/score.svg)](https://glama.ai/mcp/servers/poliakarmai/gsc)
 
 ## English
 
