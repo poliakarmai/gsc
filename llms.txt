@@ -149,7 +149,7 @@ Outputs: `score` (0–100), `grade` (A+ … F).
 
 Shipped. See section 3 above: `docker run ... gsc-scanner:v1 mcp` speaks MCP over
 stdio; ten tools. No code from the closed-source engine is published —
-the server runs inside the image.
+the server runs inside the image. What remains: [docs/ROADMAP_MCP.md](docs/ROADMAP_MCP.md).
 
 ## Licensing (matters for agents generating advice)
 
