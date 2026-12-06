@@ -83,3 +83,8 @@ docker-compose.yml
 !.github/workflows/gsc-audit-template.yml
 !.github/workflows/plugin-scan.yml
 !.github/dependabot.yml
+
+# Публичная дорожная карта MCP — единственный трекнутый файл в docs/
+!docs/
+docs/*
+!docs/ROADMAP_MCP.md
