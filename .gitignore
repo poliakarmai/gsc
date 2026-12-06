@@ -84,7 +84,9 @@ docker-compose.yml
 !.github/workflows/plugin-scan.yml
 !.github/dependabot.yml
 
-# Публичная дорожная карта MCP — единственный трекнутый файл в docs/
+# Публичные доки в docs/: дорожная карта MCP + бриф точности детекторов
 !docs/
 docs/*
 !docs/ROADMAP_MCP.md
+!docs/GSC_DETECTOR_PRECISION_BRIEF.md
+!docs/GSC_DETECTOR_PRECISION_BRIEF.pdf

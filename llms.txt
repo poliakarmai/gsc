@@ -176,3 +176,5 @@ three directories into its skills folder.
 - Case study: https://github.com/poliakarmai/gsc/blob/master/CASE_STUDY_CYBERBRO.md
 - Hall of Fame (real, verified findings): https://github.com/poliakarmai/gsc/blob/master/HALL_OF_FAME.md
 - Security policy: https://github.com/poliakarmai/gsc/blob/master/SECURITY.md
+- MCP roadmap (what remains): https://github.com/poliakarmai/gsc/blob/master/docs/ROADMAP_MCP.md
+- Detector precision brief (self-contained FP-fix task for agents): https://github.com/poliakarmai/gsc/blob/master/docs/GSC_DETECTOR_PRECISION_BRIEF.md
