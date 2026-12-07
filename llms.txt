@@ -97,6 +97,8 @@ docker run --rm -p 8001:8001 -e GSC_MCP_TOKEN=your-secret \
   mcp --transport http --host 0.0.0.0 --port 8001
 ```
 
+`-p 8001:8001` / `--host 0.0.0.0` publishes on every interface for the remote case — but the Bearer token then travels over cleartext HTTP. Don't expose that bare: terminate TLS or put a reverse proxy (nginx/caddy) in front, or tunnel it (`ssh -L`). For a single-host setup, bind loopback instead (`-p 127.0.0.1:8001:8001`, `--host 127.0.0.1`) so the token never leaves the machine.
+
 Safety notes, because an agent is on the other end:
 
 - **No destructive actions.** No auto-patch, no PR, no writes to your repo —
