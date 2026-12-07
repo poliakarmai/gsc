@@ -117,6 +117,18 @@ PoC прикрепляется при скане в два слоя: снача�
 >   (скан есть, БД нет). `--read-only` не подходит.
 > - `GSC_ALLOWED_ROOTS` ограничивает `scan_repo`/`scan_diff` смонтированными путями.
 
+## MCP Discovery & Registries (международные стандарты)
+
+GSC зарегистрирован как MCP-сервер по стандартам Model Context Protocol:
+
+- `server.json` — манифест для [официального реестра MCP](https://registry.modelcontextprotocol.io) (Anthropic/GitHub/Microsoft)
+- `glama.json` — каталог инструментов для [Glama](https://glama.ai/mcp/servers) (44k+ серверов)
+- `Dockerfile` — точка входа для registry-краулеров
+- `.mcp.json` — для [Cursor Directory](https://cursor.directory)
+
+Описание ≤100 символов: «SAST/SCA/secret scanner with PoC verification. 73 detectors, in-sandbox verify_finding.»
+Все 10 инструментов размечены `readOnlyHint: true`.
+
 ## Лицензия
 
 Этот репозиторий (Action + документация) = **Apache 2.0**. Движок
