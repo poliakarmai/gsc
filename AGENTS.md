@@ -129,6 +129,47 @@ GSC зарегистрирован как MCP-сервер по стандарт
 Описание ≤100 символов: «SAST/SCA/secret scanner with PoC verification. 73 detectors, in-sandbox verify_finding.»
 Все 10 инструментов размечены `readOnlyHint: true`.
 
+### Сторонние каталоги (проверено 2026-12-07)
+
+Каталоги ниже индексируют запись из официального реестра и не запускают сервер.
+Запись реестра (`v1.0.0`, опубликована 25.10.2026) объявляет OCI-пакет
+`ghcr.io/poliakarmai/gsc-scanner:v1` со stdio и `packageArguments: mcp`.
+Часть каталогов этот аргумент теряет — команда без `mcp` сервер не поднимает:
+образ печатает `usage: gsc ...` и выходит. С `mcp` — `initialize` отвечает
+`gsc 1.4.1`, `tools/list` отдаёт 10 инструментов (проверено на `:v1`).
+
+- **OX.Radar** — отчёт по безопасности, не листинг: v1.0.0, скан 25.10.2026,
+  риск 5/100 (LOW), 2 правила / 4 medium; два Finding'а видны только после входа.
+- **AI-Powered** — карточка v1.0.0, «10 tools»; команда без `mcp` — битая.
+- **getmcpindex** — 19★ / 2 форка (снимок 02.12); команда без `mcp` — битая.
+- **clauderules.net** — импорт из реестра, `GSC_ALLOWED_ROOTS`; команда без `mcp` — битая.
+- **Agent Atlas** (`agentatlas.dev`) — синк реестра каждые 10 минут; команда без `mcp` — битая.
+- **Claude Code Agents** — страница отдаёт 403 краулерам; команда без `mcp` — битая,
+  звёзды в каталогах 17–19 (на GitHub 07.12 — 19★ / 2 форка).
+- Корректную команду с `mcp` показывают ProtocolProbe, VerifyMCP, MCPpedia.org и MCP Toplist.
+
+Ссылки: [OX.Radar](https://www.ox.security/ox-radar/mcp/io-github-poliakarmai-gsc-scanner/) ·
+[AI-Powered](https://ai-powered.com/mcp/gsc-scanner) ·
+[getmcpindex](https://getmcpindex.com/s/io-github-poliakarmai-gsc-scanner) ·
+[clauderules.net](https://clauderules.net/mcp/io-github-poliakarmai-gsc-scanner) ·
+[Agent Atlas](https://agentatlas.dev/servers/io-github-poliakarmai-gsc-scanner/) ·
+[Claude Code Agents](https://www.claudecodeagents.com/mcp/gsc-scanner).
+
+**Версии.** Реестр отдаёт `1.0.0` (updated 25.10.2026), поэтому все каталоги
+пишут «1.0.0 / updated Oct 25». Образ `:v1` уже `1.4.1`. `server.json` в репозитории
+тоже `1.4.1`, но не опубликован и описывает streamable-http с обязательным
+`GSC_MCP_TOKEN` — перед публикацией его нужно привести к stdio-пакету с аргументом
+`mcp`, иначе каталоги сгенерируют другой битый конфиг.
+
+**Перепроверка:**
+
+```bash
+curl -s 'https://registry.modelcontextprotocol.io/v0/servers?search=gsc-scanner'
+curl -s https://api.github.com/repos/poliakarmai/gsc | jq '.stargazers_count, .forks_count'
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"t","version":"1"}}}' \
+  | docker run -i --rm ghcr.io/poliakarmai/gsc-scanner:v1 mcp
+```
+
 ## Лицензия
 
 Этот репозиторий (Action + документация) = **Apache 2.0**. Движок
