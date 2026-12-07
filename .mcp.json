@@ -1,0 +1,17 @@
+{
+  "name": "gsc-scanner",
+  "description": "SAST/SCA/secret scanner with PoC verification — 73 detectors, 10 MCP tools",
+  "servers": [
+    {
+      "name": "gsc-scanner",
+      "transport": {
+        "type": "streamable-http",
+        "url": "http://127.0.0.1:8001/mcp"
+      },
+      "env": {
+        "GSC_MCP_TOKEN": "${GSC_MCP_TOKEN}",
+        "GSC_ALLOWED_ROOTS": "/data"
+      }
+    }
+  ]
+}

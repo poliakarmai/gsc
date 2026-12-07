@@ -90,3 +90,9 @@ docs/*
 !docs/ROADMAP_MCP.md
 !docs/GSC_DETECTOR_PRECISION_BRIEF.md
 !docs/GSC_DETECTOR_PRECISION_BRIEF.pdf
+
+# MCP Registry & Discovery — стандартные манифесты
+!server.json
+!glama.json
+!.mcp.json
+!Dockerfile
