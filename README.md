@@ -4,7 +4,7 @@
 [![Plugin Security Scan](https://github.com/poliakarmai/gsc/actions/workflows/plugin-scan.yml/badge.svg)](https://github.com/poliakarmai/gsc/actions/workflows/plugin-scan.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![poliakarmai/gsc MCP server](https://glama.ai/mcp/servers/poliakarmai/gsc/badges/score.svg)](https://glama.ai/mcp/servers/poliakarmai/gsc)
-[![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.poliakarmai%2Fgsc--scanner-blue)](https://registry.modelcontextprotocol.io/servers/io.github.poliakarmai/gsc-scanner)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.poliakarmai%2Fgsc--scanner-blue)](https://registry.modelcontextprotocol.io/?q=io.github.poliakarmai%2Fgsc-scanner)
 
 ## English
 

@@ -89,22 +89,9 @@ The engine image ships an MCP server with ten tools (read-only towards your repo
 **Cursor / any other MCP client** — same shape (`command` + `args`).
 Server speaks MCP over stdio by default; everything non-protocol goes to stderr.
 
-**HTTP transport** (remote/shared, requires a token — fail-closed):
-
-```bash
-docker run --rm -p 8001:8001 -e GSC_MCP_TOKEN=your-secret \
-  ghcr.io/poliakarmai/gsc-scanner:v1 \
-  mcp --transport http --host 0.0.0.0 --port 8001
-```
-
-`-p 8001:8001` / `--host 0.0.0.0` publishes on every interface for the remote
-case — but the Bearer token then travels over cleartext HTTP. Don't expose that
-bare: terminate TLS or put a reverse proxy (nginx/caddy) in front, or tunnel it
-(`ssh -L`).
-
-For a single-host setup, restrict the host bind to loopback. The server
-inside the container MUST still listen on `0.0.0.0` — Docker forwards traffic
-to the container's bridge interface, not its loopback:
+**HTTP transport** (shared, requires a token — fail-closed). Default: bind the
+host port to loopback; the server inside the container still listens on `0.0.0.0`
+(Docker forwards to the container's bridge interface, not its loopback):
 
 ```bash
 docker run --rm -p 127.0.0.1:8001:8001 -e GSC_MCP_TOKEN=your-secret \
@@ -112,7 +99,10 @@ docker run --rm -p 127.0.0.1:8001:8001 -e GSC_MCP_TOKEN=your-secret \
   mcp --transport http --host 0.0.0.0 --port 8001
 ```
 
-The port is NOT exposed to the network; only `127.0.0.1` on the host can reach it.
+Only `127.0.0.1` on the host can reach it. For access from another machine,
+do not publish the port bare: terminate TLS in a reverse proxy (nginx/caddy) or
+use an SSH tunnel (`ssh -L`). `-p 8001:8001` puts a Bearer token on every
+interface over cleartext HTTP and must not be exposed to the internet.
 
 Safety notes, because an agent is on the other end:
 
@@ -191,7 +181,7 @@ three directories into its skills folder.
 
 - Repo: https://github.com/poliakarmai/gsc
 - MCP Registry manifest: [server.json](server.json) — `io.github.poliakarmai/gsc-scanner`
-- Glama listing: [glama.json](glama.json) — tool catalog for AI discovery
+- Glama listing: https://glama.ai/mcp/servers/poliakarmai/gsc — claim: [glama.json](glama.json) (maintainers)
 - Dockerfile: [Dockerfile](Dockerfile) — registry-crawler entrypoint
 - Cursor directory: [.mcp.json](.mcp.json)
 - Case study: https://github.com/poliakarmai/gsc/blob/master/CASE_STUDY_CYBERBRO.md
