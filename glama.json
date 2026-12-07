@@ -1,0 +1,68 @@
+{
+  "$schema": "https://glama.ai/mcp/v1/schema.json",
+  "name": "gsc-scanner",
+  "version": "1.4.1",
+  "description": "SAST/SCA/secret scanner with PoC verification. 73 detectors, 10 MCP tools, Docker sandbox.",
+  "transport": {
+    "type": "streamable-http",
+    "port": 8001,
+    "path": "/mcp"
+  },
+  "capabilities": {
+    "tools": true,
+    "resources": false,
+    "prompts": false
+  },
+  "tools": [
+    {
+      "name": "scan_repo",
+      "description": "Run a GSC security scan on a local repository path and return a summary with severity breakdown and top findings.",
+      "readOnlyHint": true
+    },
+    {
+      "name": "scan_diff",
+      "description": "Scan only files changed relative to a git base ref, for PR review scenarios.",
+      "readOnlyHint": true
+    },
+    {
+      "name": "list_findings",
+      "description": "List recent findings from the GSC database (fast, no scan performed).",
+      "readOnlyHint": true
+    },
+    {
+      "name": "verify_finding",
+      "description": "Re-run a finding's PoC in the sandbox and report whether the exploit still works.",
+      "readOnlyHint": true
+    },
+    {
+      "name": "verify_findings",
+      "description": "Verify several findings in one call — same per-key verdicts as verify_finding.",
+      "readOnlyHint": true
+    },
+    {
+      "name": "verify_fix",
+      "description": "Check if a fix removed the finding: returns fixed, still_vulnerable, or inconclusive.",
+      "readOnlyHint": true
+    },
+    {
+      "name": "get_finding",
+      "description": "Return the full detail of a single finding identified by its finding_key.",
+      "readOnlyHint": true
+    },
+    {
+      "name": "get_poc",
+      "description": "Return a finding's PoC so the agent can reproduce the bug while fixing it.",
+      "readOnlyHint": true
+    },
+    {
+      "name": "doctor",
+      "description": "Self-check: why a tool degraded — sandbox, state volume, roots, cache.",
+      "readOnlyHint": true
+    },
+    {
+      "name": "list_detectors",
+      "description": "List the GSC detectors available to the scan engine from the detector registry.",
+      "readOnlyHint": true
+    }
+  ]
+}
