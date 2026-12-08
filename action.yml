@@ -60,24 +60,47 @@ runs:
       id: scan
       # Engine ships as a closed-source image on GHCR. The public repo
       # carries only this action.yml — no engine source is exposed.
+      # Inputs go through env, never into the shell text: a bare ${{ inputs.x }}
+      # in `run:` is a shell-splitting/command-injection vector for any caller
+      # that forwards untrusted data (e.g. path: ${{ github.event.* }}) and it
+      # leaks the LLM key into the process argv.
+      env:
+        IN_PATH: ${{ inputs.path }}
+        IN_DEEP: ${{ inputs.deep_scan }}
+        IN_SARIF: ${{ inputs.sarif }}
+        IN_REACH: ${{ inputs.reachability }}
+        LLM_KEY: ${{ inputs.llm_api_key }}
+        LLM_BASE: ${{ inputs.llm_base_url }}
+        LLM_MODEL_NAME: ${{ inputs.llm_model }}
       run: |
-        ARGS="scan ${{ inputs.path }} --ci --json"
-        if [ "${{ inputs.deep_scan }}" = "true" ]; then ARGS="$ARGS --deep"; fi
-        if [ "${{ inputs.sarif }}" = "true" ]; then ARGS="$ARGS --sarif"; fi
-        if [ "${{ inputs.reachability }}" = "true" ]; then ARGS="$ARGS --reachability"; fi
-        LLM_ENV=""
-        if [ -n "${{ inputs.llm_api_key }}" ]; then
-          LLM_ENV="-e DEEPSEEK_API_KEY=${{ inputs.llm_api_key }}"
-          [ -n "${{ inputs.llm_base_url }}" ] && LLM_ENV="$LLM_ENV -e LLM_BASE_URL=${{ inputs.llm_base_url }}"
-          [ -n "${{ inputs.llm_model }}" ] && LLM_ENV="$LLM_ENV -e LLM_MODEL=${{ inputs.llm_model }}"
+        ARGS=(scan "${IN_PATH:-.}" --ci --json)
+        [ "$IN_DEEP" = "true" ] && ARGS+=(--deep)
+        [ "$IN_SARIF" = "true" ] && ARGS+=(--sarif)
+        [ "$IN_REACH" = "true" ] && ARGS+=(--reachability)
+
+        # Pass the key by name (-e VAR), not by value: `docker run -e K=v`
+        # exposes it in the runner's argv.
+        DOCKER_ENV=()
+        if [ -n "$LLM_KEY" ]; then
+          export DEEPSEEK_API_KEY="$LLM_KEY"
+          DOCKER_ENV+=(-e DEEPSEEK_API_KEY)
+          if [ -n "$LLM_BASE" ]; then
+            export LLM_BASE_URL="$LLM_BASE"
+            DOCKER_ENV+=(-e LLM_BASE_URL)
+          fi
+          if [ -n "$LLM_MODEL_NAME" ]; then
+            export LLM_MODEL="$LLM_MODEL_NAME"
+            DOCKER_ENV+=(-e LLM_MODEL)
+          fi
         fi
+
         # :v1, не :latest — иначе результат скана меняется при пересборке образа
         # без изменения workflow. Максимальная строгость:
         # ghcr.io/poliakarmai/gsc-scanner@sha256:<digest>
-        docker run --rm $LLM_ENV \
+        docker run --rm "${DOCKER_ENV[@]}" \
           -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo \
           ghcr.io/poliakarmai/gsc-scanner:v1 \
-          $ARGS > "$GITHUB_WORKSPACE/gsc_report.json"
+          "${ARGS[@]}" > "$GITHUB_WORKSPACE/gsc_report.json"
       shell: bash
 
     - name: Compute Score
@@ -119,6 +142,9 @@ runs:
     - name: PR Comment
       if: github.event_name == 'pull_request'
       uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea  # v7.0.1 (pinned)
+      env:
+        # Expression → env, not into the script text: the value is JS source there.
+        MAX_FINDINGS: ${{ inputs.max_findings_to_comment }}
       with:
         script: |
           const fs = require('fs');
@@ -153,7 +179,7 @@ runs:
           const crit = report.filter(f => f.sev === 'CRITICAL');
           const high = report.filter(f => f.sev === 'HIGH');
           const other = report.filter(f => f.sev !== 'CRITICAL' && f.sev !== 'HIGH');
-          const maxItems = parseInt('${{ inputs.max_findings_to_comment }}');
+          const maxItems = parseInt(process.env.MAX_FINDINGS || '10', 10);
 
           // Every row rendered below is counted in the table — no phantom totals.
           const row = f => `- **${f.titles[0]}** \`${f.shown}\`` +
@@ -196,15 +222,24 @@ runs:
 
     - name: Fail on Critical
       if: inputs.fail_on_critical == 'true' && steps.score.outputs.critical != '0'
+      env:
+        CRITICAL: ${{ steps.score.outputs.critical }}
       run: |
-        echo "::error::GSC found ${{ steps.score.outputs.critical }} CRITICAL findings"
+        echo "::error::GSC found $CRITICAL CRITICAL findings"
         exit 1
       shell: bash
 
     - name: Fail on Score
       if: inputs.fail_on_score != '0'
+      # The threshold MUST NOT be interpolated into the script: the numeric
+      # validation below runs after the shell has already parsed the line,
+      # so `fail_on_score: '0; rm -rf /'` would execute before the check.
+      env:
+        THRESHOLD_IN: ${{ inputs.fail_on_score }}
+        SCORE_IN: ${{ steps.score.outputs.score }}
+        GRADE_IN: ${{ steps.score.outputs.grade }}
       run: |
-        threshold=${{ inputs.fail_on_score }}
+        threshold=$THRESHOLD_IN
         # A typo'd threshold must not silently pass the gate — fail loudly instead.
         case "$threshold" in
           ''|*[!0-9]*) echo "::error::fail_on_score must be an integer 0-100, got '$threshold'"; exit 1 ;;
@@ -212,9 +247,9 @@ runs:
         if [ "$threshold" -gt 100 ]; then
           echo "::error::fail_on_score must be 0-100, got $threshold"; exit 1
         fi
-        score=${{ steps.score.outputs.score }}
+        score=$SCORE_IN
         if [ "$score" -lt "$threshold" ]; then
-          echo "::error::GSC score $score is below the required $threshold (grade ${{ steps.score.outputs.grade }})"
+          echo "::error::GSC score $score is below the required $threshold (grade $GRADE_IN)"
           exit 1
         fi
         echo "GSC score $score meets the required $threshold"
