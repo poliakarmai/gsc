@@ -283,8 +283,41 @@ self-learning: разметка по фиксированной сети + ди�
 }
 ```
 
-Cursor и любой другой MCP-клиент — та же форма (`command` + `args`).
+Cursor и большинство других MCP-клиентов — та же форма (`command` + `args`).
 По умолчанию транспорт `stdio`; всё не-протокольное идёт в stderr.
+
+**Strix** — исключение: свой формат конфига, `~/.strix/mcp-servers.json`
+(массив серверов, не объект `mcpServers`):
+
+```json
+[
+  {
+    "name": "gsc",
+    "transport": "stdio",
+    "command": "docker",
+    "args": ["run", "--rm", "-i",
+             "--security-opt", "seccomp=unconfined",
+             "--security-opt", "apparmor=unconfined",
+             "-v", "/path/to/your/repo:/repo:ro",
+             "-v", "gsc-state:/app/.hermes/state",
+             "-e", "GSC_ALLOWED_ROOTS=/repo",
+             "ghcr.io/poliakarmai/gsc-scanner:v1", "mcp"],
+    "notes": "GSC SAST: deterministic detectors + PoC verification in a confined sandbox"
+  }
+]
+```
+
+Три отличия от Claude Code-формы — проверены по исходникам Strix (`tools/mcp/config.py`):
+
+- Strix запускает сервер как подпроцесс **без shell** → `${PWD}` не раскрывается;
+  путь к репозиторию в `-v` — абсолютный (так же делает и их документация).
+- Поле `env` в конфиге Strix — окружение самого docker-CLI, не контейнера;
+  `GSC_ALLOWED_ROOTS` передаётся через `-e` в `args`.
+- Описание сервера — поле `notes` (не `description`); `allowed_tools` — список
+  имён тулов или `null` (опущено = все 10 тулов), не `true`.
+
+LLM-стадии (включая LLM-PoC и threat-model) в контейнере работают только с
+ключом: добавьте `-e DEEPSEEK_API_KEY=*** — без него regex-only режим (см. границы ниже).
 
 > ⚠️ **Команды из сторонних каталогов.** Каталоги MCP-серверов (getmcpindex,
 > clauderules, Agent Atlas, AI-Powered, Claude Code Agents и др.) импортируют
