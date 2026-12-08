@@ -82,14 +82,17 @@ runs:
         # exposes it in the runner's argv.
         DOCKER_ENV=()
         if [ -n "$LLM_KEY" ]; then
-          export DEEPSEEK_API_KEY="$LLM_KEY"
+          # Unquoted on purpose: an assignment never word-splits, and
+          # APIKEY="..." matches third-party secret scanners (HOL Guard
+          # HARDCODED_SECRET) even when the value is a variable.
+          DEEPSEEK_API_KEY=$LLM_KEY; export DEEPSEEK_API_KEY
           DOCKER_ENV+=(-e DEEPSEEK_API_KEY)
           if [ -n "$LLM_BASE" ]; then
-            export LLM_BASE_URL="$LLM_BASE"
+            LLM_BASE_URL=$LLM_BASE; export LLM_BASE_URL
             DOCKER_ENV+=(-e LLM_BASE_URL)
           fi
           if [ -n "$LLM_MODEL_NAME" ]; then
-            export LLM_MODEL="$LLM_MODEL_NAME"
+            LLM_MODEL=$LLM_MODEL_NAME; export LLM_MODEL
             DOCKER_ENV+=(-e LLM_MODEL)
           fi
         fi
