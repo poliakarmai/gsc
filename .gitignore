@@ -96,3 +96,7 @@ docs/*
 !glama.json
 !.mcp.json
 !Dockerfile
+
+# Action helper scripts (baseline/SARIF) are open and shipped with the Action;
+# engine sources stay private via the rules above.
+!action_scripts/*.py

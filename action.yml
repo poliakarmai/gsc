@@ -23,7 +23,19 @@ inputs:
     required: false
     default: 'true'
   sarif:
-    description: 'Also emit SARIF (GitHub Code Scanning)'
+    description: 'Deprecated engine flag (no-op in current engine). SARIF is generated from the JSON report'
+    required: false
+    default: 'false'
+  upload_sarif:
+    description: 'Generate SARIF and upload it to GitHub Code Scanning (requires permissions: security-events: write)'
+    required: false
+    default: 'false'
+  baseline:
+    description: 'Path to a committed baseline of accepted findings (JSON). Empty = disabled'
+    required: false
+    default: ''
+  baseline_write:
+    description: 'Write current findings into baseline (path from `baseline`) instead of filtering'
     required: false
     default: 'false'
   reachability:
@@ -50,8 +62,13 @@ inputs:
 outputs:
   score:
     description: 'Security score (0-100)'
+    value: ${{ steps.score.outputs.score }}
   grade:
     description: 'Letter grade (A+ to F)'
+    value: ${{ steps.score.outputs.grade }}
+  new_findings:
+    description: 'Findings left after baseline filtering (falls back to location count when baseline is off)'
+    value: ${{ steps.baseline.outputs.new || steps.score.outputs.locations }}
 
 runs:
   using: 'composite'
@@ -106,12 +123,40 @@ runs:
           "${ARGS[@]}" > "$GITHUB_WORKSPACE/gsc_report.json"
       shell: bash
 
+    - name: Baseline filter
+      id: baseline
+      if: inputs.baseline != ''
+      env:
+        IN_BASELINE: ${{ inputs.baseline }}
+        IN_WRITE: ${{ inputs.baseline_write }}
+      run: |
+        REPORT="$GITHUB_WORKSPACE/gsc_report.json"
+        BASE="$GITHUB_WORKSPACE/$IN_BASELINE"
+        if [ "$IN_WRITE" = "true" ]; then
+          # Фиксируем текущее состояние: дальше гейт будет ругаться только на новое.
+          python3 "$GITHUB_ACTION_PATH/action_scripts/gsc_baseline.py" \
+            --report "$REPORT" --baseline "$BASE" --write > baseline.out
+        else
+          python3 "$GITHUB_ACTION_PATH/action_scripts/gsc_baseline.py" \
+            --report "$REPORT" --baseline "$BASE" --out "$GITHUB_WORKSPACE/gsc_report.new.json" > baseline.out
+        fi
+        cat baseline.out
+        NEW=$(sed -n 's/^new=\([0-9]*\).*/\1/p' baseline.out)
+        SUPPRESSED=$(sed -n 's/.*suppressed=\([0-9]*\).*/\1/p' baseline.out)
+        echo "new=${NEW:-0}" >> "$GITHUB_OUTPUT"
+        echo "suppressed=${SUPPRESSED:-0}" >> "$GITHUB_OUTPUT"
+      shell: bash
+
     - name: Compute Score
       id: score
+      env:
+        # Когда baseline включён, оценка считается по новым находкам, иначе
+        # легаси-репозиторий с сотней старых CRITICAL никогда не пройдёт гейт.
+        REPORT: ${{ inputs.baseline != '' && inputs.baseline_write != 'true' && 'gsc_report.new.json' || 'gsc_report.json' }}
       run: |
         python3 - <<'PY'
         import json, os
-        with open(os.environ["GITHUB_WORKSPACE"] + "/gsc_report.json") as f:
+        with open(os.environ["GITHUB_WORKSPACE"] + "/" + os.environ.get("REPORT", "gsc_report.json")) as f:
             data = json.load(f)
         # Dedup by code location, exactly like the PR-comment step. Overlapping
         # detectors on one line must not multiply the penalty.
@@ -142,16 +187,35 @@ runs:
         PY
       shell: bash
 
+    - name: Generate SARIF
+      id: sarif
+      env:
+        REPORT: ${{ inputs.baseline != '' && inputs.baseline_write != 'true' && 'gsc_report.new.json' || 'gsc_report.json' }}
+      run: |
+        python3 "$GITHUB_ACTION_PATH/action_scripts/gsc_sarif.py" \
+          --report "$GITHUB_WORKSPACE/$REPORT" \
+          --out "$GITHUB_WORKSPACE/gsc.sarif"
+      shell: bash
+
+    - name: Upload SARIF
+      if: inputs.upload_sarif == 'true'
+      uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6  # v3.39.5 (pinned)
+      with:
+        sarif_file: gsc.sarif
+        category: gsc
+
     - name: PR Comment
       if: github.event_name == 'pull_request'
       uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea  # v7.0.1 (pinned)
       env:
         # Expression → env, not into the script text: the value is JS source there.
         MAX_FINDINGS: ${{ inputs.max_findings_to_comment }}
+        REPORT: ${{ inputs.baseline != '' && inputs.baseline_write != 'true' && 'gsc_report.new.json' || 'gsc_report.json' }}
+        BASELINE_ON: ${{ inputs.baseline != '' && inputs.baseline_write != 'true' }}
       with:
         script: |
           const fs = require('fs');
-          const raw = JSON.parse(fs.readFileSync(process.env.GITHUB_WORKSPACE + '/gsc_report.json', 'utf8'));
+          const raw = JSON.parse(fs.readFileSync(process.env.GITHUB_WORKSPACE + '/' + (process.env.REPORT || 'gsc_report.json'), 'utf8'));
           const sev = f => (f.severity || f.category || 'LOW').toUpperCase();
           // The engine reports absolute container paths (/repo/x.py). Strip to repo-relative
           // so the comment matches the GitHub diff. Also unify `file_path` / `file`.
@@ -189,6 +253,9 @@ runs:
             (f.titles.length > 1 ? ` _+${f.titles.length - 1} more: ${f.titles.slice(1).join(', ')}_` : '') + '\n';
 
           let body = '## 🔍 GSC Security Audit\n\n';
+          if (process.env.BASELINE_ON === 'true') {
+            body += '_Baseline: показаны только новые находки, известные подавлены._\n\n';
+          }
           body += `| Severity | Count |\n|----------|-------|\n`;
           body += `| 🔴 CRITICAL | ${crit.length} |\n`;
           body += `| 🟠 HIGH | ${high.length} |\n`;

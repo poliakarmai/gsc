@@ -140,10 +140,31 @@ jobs:
 | `llm_api_key` | `''` | BYO-LLM ключ для ревалидации (без него — regex-only) |
 | `llm_base_url` | `''` | Свой OpenAI-совместимый эндпоинт (DeepSeek/OpenRouter/Ollama) |
 | `llm_model` | `''` | Имя модели для ревалидации |
-| `sarif` | `false` | Дополнительно отдать SARIF для GitHub Code Scanning |
+| `sarif` | `false` | Устаревший флаг движка: в текущей сборке SARIF не отдаёт (см. `upload_sarif`) |
+| `upload_sarif` | `false` | Сгенерировать SARIF из JSON-отчёта и загрузить в GitHub Code Scanning (нужно `permissions: security-events: write`) |
+| `baseline` | `''` | Путь к закоммиченному baseline принятых находок; гейт и PR-комментарий считают только новые |
+| `baseline_write` | `false` | Записать текущие находки в `baseline` (первый прогон на легаси-репозитории) |
 | `reachability` | `false` | Понизить находки в недостижимых файлах (import-graph) |
 
-**Выходы:** `score` (0–100) и `grade` (A+ … F).
+**Выходы:** `score` (0–100), `grade` (A+ … F), `new_findings` (после baseline-фильтра).
+
+### Baseline: гейт падает только на новом
+
+На легаси-репозитории гейт «упади при CRITICAL» срабатывает на сотне старых находок в первый же день — и его отключают. Baseline фиксирует принятое состояние: в отчёт, score и `fail_on_critical` идут только новые находки.
+
+```yaml
+permissions:
+  contents: read
+  security-events: write   # только если upload_sarif: true
+
+steps:
+  - uses: poliakarmai/gsc@<commit-sha>
+    with:
+      baseline: .gsc-baseline.json
+      upload_sarif: true
+```
+
+Первый прогон делается с `baseline_write: true` — `.gsc-baseline.json` создаётся и коммитится в репозиторий; дальше флаг убирают. Ключ находки — `rule_id + файл + заголовок`, без номера строки: сдвиг кода не делает известные находки «новыми».
 
 > Комментарий в PR считает находки **по локациям** (`file:line`), а не по
 > срабатываниям детекторов: один секрет, пойманный четырьмя правилами, — это
