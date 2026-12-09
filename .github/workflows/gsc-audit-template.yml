@@ -35,7 +35,7 @@ jobs:
           persist-credentials: false
 
       - name: GSC Security Audit
-        uses: poliakarmai/gsc@937dfd89fac4762594b5258158c750b98cfd3bef  # v1 (pinned SHA, GSC-009) — тег перевешиваем, SHA нет
+        uses: poliakarmai/gsc@de765a5aa5d9fb984a6b787e794f809ed177a842  # v1 (pinned SHA, GSC-009) — тег перевешиваем, SHA нет
         with:
           path: '.'
           deep_scan: true
