@@ -22,7 +22,7 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v4
-      - uses: poliakarmai/gsc@937dfd89fac4762594b5258158c750b98cfd3bef  # v1, запинено по SHA (GSC-009)
+      - uses: poliakarmai/gsc@061d980a15ac24bbe314e1bafb00129c0d049215  # v1, запинено по SHA (GSC-009; SHA обновлён после перезаписи истории 2026-12-12)
         with:
           fail_on_critical: false
           # fail_on_score: 80      # опционально: упасть, если score ниже порога
