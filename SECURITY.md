@@ -4,8 +4,9 @@
 
 | Component | Version | Supported |
 | --------- | ------- | --------- |
-| GitHub Action / MCP server | v1.x | ✅ |
-| Engine image (`ghcr.io/poliakarmai/gsc-scanner`) | `1.4.x` | ✅ последние 2 минорные версии |
+| GitHub Action (`poliakarmai/gsc@v1`) | v1.x | ✅ |
+| MCP server (`gsc mcp`, `gsc-security[mcp]`) | v1.x | ✅ |
+| Engine image (`ghcr.io/poliakarmai/gsc-scanner`) | `1.4.x` | ✅ (current line) |
 
 ## Reporting a Vulnerability
 
@@ -30,9 +31,9 @@ it privately:
 
 - **Acknowledgement** within 3 business days
 - **Initial assessment** within 10 business days
-- **Fix and coordinated disclosure** — we aim to release a patch within 30 days
+- **Fix and coordinated disclosure** — we aim to release a patch within 30 calendar days
   of confirming a valid report, and will credit reporters who wish to be named
-  in `HALL_OF_FAME.md`
+  in the resulting GitHub Security Advisory for this repository.
 
 ## Scope
 
@@ -41,7 +42,9 @@ Docker engine image, and the public repository contents.
 
 **Out of scope:** findings produced by scanning third-party repositories
 (those belong to the upstream project), and issues in dependencies that are
-already covered by our SCA/EPSS pipeline.
+already covered by our SCA/EPSS pipeline — i.e. advisories present in OSV.dev
+and scored by EPSS, which we check on every scan. A dependency CVE that our
+pipeline cannot see is in scope.
 
 ## Safe Harbor
 

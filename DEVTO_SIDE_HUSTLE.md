@@ -6,7 +6,7 @@ tags: security, opensource, showdev, ai
 
 A security scanner that publishes its own false positive — and found the same class of bug in three unrelated projects.
 
-It's called GSC. It found a debugger exposed on a public interface in a 3,552-star project, an XSS in a 693-star OSINT platform, four hardcoded secrets in a Flask deployment tool, a default-admin-credentials bug in a file host, and an OS command injection in a server panel. Six fixes landed in production repos. One report was wrong — and one ended up as something more interesting than the fix I proposed. I'm going to show you both.
+It's called GSC. It found a debugger exposed on a public interface in a 3,552-star project, an XSS in an OSINT platform that had 122 stars when scanned (693 by publication), four hardcoded secrets in a Flask deployment tool, a default-admin-credentials bug in a file host, and an OS command injection in a server panel. Seven fixes landed in production repos. One report was wrong — and one ended up as something more interesting than the fix I proposed. I'm going to show you both.
 
 **Who pays for this?** Anyone with a repo they can't afford to be wrong about — and, importantly for what follows, anyone who has already tried a noisy scanner and turned it off.
 
@@ -32,9 +32,9 @@ Why it matters concretely: a leaked `SECRET_KEY` means forged sessions, bypassed
 
 3,552 stars, and the diff is six lines. That ratio is the whole argument for automated scanning: the severity of a finding has nothing to do with how hard it is to fix, so a human reviewer's attention is wasted looking for it and well spent on the fix.
 
-## The XSS in a 693-Star Project
+## The XSS in an OSINT Platform (122 Stars at Scan Time, 693 at Publication)
 
-`stanfrbd/cyberbro` (693 ⭐ at scan time) had its search-highlight feature building DOM with `.innerHTML` and unsanitized query input:
+`stanfrbd/cyberbro` (122 ⭐ at scan time, 2026-08-08; 693 ⭐ at publication) had its search-highlight feature building DOM with `.innerHTML` and unsanitized query input:
 
 ```javascript
 // before — the query string is attacker-controlled
@@ -79,48 +79,48 @@ Two reasons, and the second is the one people underestimate.
 
 **First: the data problem.** Scanning someone's code with a hosted API means shipping their source — including the secrets you're looking for — to a third party. That's a non-starter for a large chunk of the market. The answer is open-weight models running locally: the code never leaves the machine, and there's no per-scan bill that makes continuous scanning a budget conversation. GSC supports Ollama and vLLM endpoints directly, so the LLM-based revalidation step can run entirely on your own hardware.
 
-**Second: auditability.** This is the part I care about most. I can tell you my scanner found five real fixes *because I can also tell you it produced one false positive and I published it.* A closed tool's accuracy claims are unfalsifiable — you get a percentage with no denominator and no list of what it missed. With an open codebase you can re-run it, read the detector, and check my scorecard against the actual PRs.
+**Second: auditability.** This is the part I care about most. I can tell you my scanner found seven real fixes *because I can also tell you it produced one false positive and I published it.* A closed tool's accuracy claims are unfalsifiable — you get a percentage with no denominator and no list of what it missed. Here the Action, this scorecard and every PR trail are public: you can re-run the scan and check each row against the actual PR. The detector engine itself ships as a closed image (BSL 1.1), so the rules are not readable — which is exactly why the scorecard is public.
 
 That matters commercially, not just philosophically. The scanner you pay for isn't the one that finds the most — it's the one you don't turn off after a week of noise. A tool whose misses are on the record is a tool you can calibrate. That's the difference between a subscription and a nuisance.
 
 ## Show Me the Numbers
 
-Every row below is verifiable against the GitHub API. Reproduce it yourself.
+Every row below is verifiable against the GitHub API. Reproduce it yourself. Star counts are as of publication — cyberbro had **122 ★ when scanned on 2026-08-08** and 693 ★ by the time this was written.
 
 **Merged — the fix is my patch:**
 
 | Project | PR | CWE | Diff |
 |---|---|---|---|
-| yoheinakajima/instagraph ⭐3552 | #94 | Werkzeug debugger exposed | +6/−2 |
-| stanfrbd/cyberbro ⭐693 | #212 | CWE-79 | +8/−1 |
-| cabotage/cabotage-app ⭐38 | #388 | CWE-798 | +168/−1, 7 files |
-| django-files ⭐12 | #428 | CWE-798, CWE-521 | +6/−1 |
+| yoheinakajima/instagraph ⭐3556 | #94 | Werkzeug debugger exposed | +6/−2 |
+| stanfrbd/cyberbro ⭐122 → 693 | #212 | CWE-79 | +8/−1 |
+| cabotage/cabotage-app ⭐39 | #388 | CWE-798 | +168/−1, 7 files |
+| django-files ⭐13 | #428 | CWE-798, CWE-521 | +6/−1 |
 
 **Accepted — maintainer fixed it themselves:**
 
 | Project | PR | Verified by |
 |---|---|---|
-| BrowserlessAPI/VortexPanel ⭐28 | #19 | v3.5.0 release notes (shell-command validation) |
-| GoyGram/GoyGram ⭐20 | #4 | applied by hand in commit `4cc0778`, Co-authored-by preserved |
-| boaz-ke/duty-calculator | #1 | vulnerability confirmed; maintainer fixed it their own way |
+| BrowserlessAPI/VortexPanel ⭐37 | #19 | v3.5.0 release notes (shell-command validation) |
+| GoyGram/GoyGram ⭐21 | #4 | applied by hand in commit `4cc0778`, Co-authored-by preserved |
+| boaz-ke/duty-calculator ⭐0 | #1 | vulnerability confirmed; maintainer fixed it their own way |
 
 **Partial — PR declined, review surfaced a different real issue:**
 
 | Project | PR | Result |
 |---|---|---|
-| liquidguru/docker-updater ⭐80 | #21 | My CWE-384 claim was wrong (maintainer tested it). The review found that changing `AUTH_PASSWORD` doesn't invalidate sessions; maintainer documented the fix in `e855972`. Docs, not code. |
+| liquidguru/docker-updater ⭐87 | #21 | My CWE-384 claim was wrong (maintainer tested it). The review found that changing `AUTH_PASSWORD` doesn't invalidate sessions; maintainer documented the fix in `e855972`. Docs, not code. |
 
-**Open:** aiohttp-security #1005 (⭐240, reframed), django-ca #202 (⭐158, rebased), and four more awaiting maintainer review.
+**Open:** aiohttp-security #1005 (⭐241, reframed), django-ca #202 (⭐156, rebased), doccure #14 (⭐83), Baobab #1401 (⭐61), elchapo #7 (⭐23), IBKR-Webhook-to-Order-Bot #3 (⭐12) — full table in [HALL_OF_FAME.md](HALL_OF_FAME.md).
 
-**Rejected:** 1 — and it's in the table above, not hidden.
+**Rejected:** 1 — written up in full in the next section, not hidden.
 
-Six fixes in production — 4 merged patches, 2 fixed upstream by the maintainers — across 4,343 combined stars; one partial (a real finding, different from the one I claimed). One report wrong, labelled wrong.
+Seven fixes in production — 4 merged patches, 3 fixed upstream by the maintainers — across 15 projects with 5,094 combined stars (GitHub API snapshot, 2026-12-12; per-row values in [HALL_OF_FAME.md](HALL_OF_FAME.md)); one partial (a real finding, different from the one I claimed). One report wrong, labelled wrong.
 
 ## How I Built It
 
-GSC ("Git Security Checker") is an open-source SAST platform — 73 detectors across SAST, secrets, SCA and IaC, with a full `detect → prove → fix → verify` loop. The parts that matter for this post:
+GSC ("Git Security Checker") is a source-available SAST platform — 73 detectors across SAST, secrets, SCA and IaC, with a full `detect → prove → fix → verify` loop (Apache-2.0 wrapper and docs; the engine ships as a closed BSL 1.1 image). The parts that matter for this post:
 
-- **Precision-hunt profile.** The legacy catch-all detector is off, and the six noisiest ones are review-only — they flag but never block. A finding that opens a PR needs to be *right*, so the profile optimises for precision over recall — and every finding gets a human review before it becomes a PR. That review is what caught the wine-cellar false positive before it cost a maintainer time.
+- **Precision-hunt profile.** The legacy catch-all detector is off, and the six noisiest ones are review-only — they flag but never block. A finding that opens a PR needs to be *right*, so the profile optimises for precision over recall — and every finding gets a human review before it becomes a PR. That review is not infallible: the wine-cellar false positive still reached its maintainer, who corrected it in-thread, and it is published below as a miss.
 - **Fix generation, not just detection.** Detecting a hardcoded secret is easy; the `+168/−1` cabotage patch is the actual work, and it's the reason these PRs get merged instead of closed.
 - **Local inference for revalidation.** Optional LLM-based revalidation runs against Ollama or vLLM, so it works without sending your code anywhere.
 

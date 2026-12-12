@@ -29,26 +29,26 @@ Search query: <img src=x onerror=alert(document.cookie)>
 
 ## The Fix
 
-Replace `.innerHTML` with `.textContent` + explicit `<mark>` element creation:
+The merged fix escapes the query before it reaches the regexp and builds the highlight through `textContent`, so the interpolated substring can no longer carry markup:
 
 ```javascript
-// ✅ FIXED: safe DOM manipulation without HTML injection
-const highlighted = highlightSearchTerms(element.textContent, query);
-const temp = document.createElement('span');
-temp.innerHTML = highlighted;
-
-// Transfer marked nodes safely
-while (element.firstChild) element.removeChild(element.firstChild);
-while (temp.firstChild) element.appendChild(temp.firstChild);
+// ✅ MERGED (PR #212): escape the query, build the span from textContent
+const escaped = searchValue.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+p.innerHTML = p.title.replace(new RegExp(escaped, 'gi'), match => {
+    const span = document.createElement('span');
+    span.style.backgroundColor = 'yellow';
+    span.textContent = match;          // no HTML parsing of user input
+    return span.outerHTML;
+});
 ```
 
 **PR:** [stanfrbd/cyberbro#212](https://github.com/stanfrbd/cyberbro/pull/212) — **✅ Merged**
 
 ## Impact
 
-- **Severity:** MEDIUM (CVSS 5.4) — reflected XSS, CWE-79, no-auth context
-- **Affected versions:** All versions before fix
+**Severity:** MEDIUM (CVSS 5.4) — reflected XSS, CWE-79, no-auth context. The detector rates the sink HIGH; the reported severity is MEDIUM after context review (attacker cannot trigger it without the victim interacting with the search box).
 - **Vector:** Search functionality — accessible to any unauthenticated user
+- **Affected versions:** all releases before PR #212 was merged (2026-08-10)
 - **Exploit:** One click by victim → attacker-controlled JavaScript execution → data exfiltration of analysis results
 - **Note:** Cyberbro has no authentication, so credential theft is not applicable
 
@@ -68,8 +68,10 @@ This is OWASP Top 10 (A03:2021 — Injection) and CWE-79 (Cross-Site Scripting).
 
 ```bash
 gsc scan cyberbro/ --ci --json
-# → GS020 CRITICAL: "DOM XSS: .innerHTML assignment"
+# → GS020 HIGH: "DOM XSS: .innerHTML assignment — use .textContent instead"
 ```
+
+The detector rates the bare `.innerHTML =` sink HIGH; the finding below is reported as MEDIUM (CVSS 5.4) after context review — see Impact.
 
 GSC doesn't just find vulnerabilities — it proves them with auto-generated exploits, auto-generates verified fixes, and opens PRs. This cyberbro fix is one of [the security PRs](https://github.com/poliakarmai/gsc/blob/master/HALL_OF_FAME.md) created by GSC.
 
