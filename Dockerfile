@@ -2,7 +2,7 @@
 # The canonical image is ghcr.io/poliakarmai/gsc-scanner.
 # This Dockerfile wraps it for registry crawlers that expect a buildable repo.
 
-FROM ghcr.io/poliakarmai/gsc-scanner@sha256:1f634d12816bacc828036bb2b9e73497b89c5c7382719bfffa6f99cbeb0eb11e
+FROM ghcr.io/poliakarmai/gsc-scanner@sha256:26992a086993255304486c1166fc0e6d20f2288b2b324071bf9ca88374214548
 
 # Default MCP server entrypoint — override GSC_MCP_TOKEN at runtime
 ENV GSC_MCP_TOKEN=""

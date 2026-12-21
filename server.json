@@ -8,7 +8,7 @@
     "url": "https://github.com/poliakarmai/gsc",
     "source": "github"
   },
-  "version": "1.4.1",
+  "version": "1.4.2",
   "packages": [
     {
       "registryType": "oci",
