@@ -60,12 +60,12 @@ jobs:
     "gsc": {
       "command": "docker",
       "args": ["run", "--rm", "-i",
+               "-e", "GSC_ALLOWED_ROOTS=/repo",
                "--security-opt", "seccomp=unconfined",
                "--security-opt", "apparmor=unconfined",
                "-v", "${PWD}:/repo:ro",
                "-v", "gsc-state:/app/.hermes/state",
-               "ghcr.io/poliakarmai/gsc-scanner:v1", "mcp"],
-      "env": { "GSC_ALLOWED_ROOTS": "/repo" }
+               "ghcr.io/poliakarmai/gsc-scanner:v1", "mcp"]
     }
   }
 }
