@@ -1,6 +1,6 @@
 # AGENTS.md — GSC для AI-агентов
 
-GSC — SAST-сканер: 73 детектора (69 правил + 4 движка: SAST · SCA · Secrets · IaC), PoC (доказанный
+GSC — SAST-сканер: 75 детекторов (71 правило + 4 движка: SAST · SCA · Secrets · IaC), PoC (доказанный
 эксплойт), Proof-of-Fix (верифицированный фикс), self-healing CI.
 
 ## Как подключить GSC
@@ -126,7 +126,7 @@ GSC зарегистрирован как MCP-сервер по стандарт
 - `Dockerfile` — точка входа для registry-краулеров
 - `.mcp.json` — для [Cursor Directory](https://cursor.directory)
 
-Описание ≤100 символов: «SAST/SCA/secret scanner with PoC verification. 73 detectors, in-sandbox verify_finding.»
+Описание ≤100 символов: «SAST/SCA/secret scanner with PoC verification. 75 detectors, in-sandbox verify_finding.»
 
 > ⚠️ **Аннотаций `readOnlyHint` у инструментов нет.** Проверено живым `tools/list`
 > (2026-12-12): у всех 10 инструментов поле `annotations` отсутствует
