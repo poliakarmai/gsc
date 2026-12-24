@@ -118,7 +118,7 @@ Seven fixes in production — 4 merged patches, 3 fixed upstream by the maintain
 
 ## How I Built It
 
-GSC ("Git Security Checker") is a source-available SAST platform — 73 detectors across SAST, secrets, SCA and IaC, with a full `detect → prove → fix → verify` loop (Apache-2.0 wrapper and docs; the engine ships as a closed BSL 1.1 image). The parts that matter for this post:
+GSC ("Git Security Checker") is a source-available SAST platform — 75 detectors across SAST, secrets, SCA and IaC, with a full `detect → prove → fix → verify` loop (Apache-2.0 wrapper and docs; the engine ships as a closed BSL 1.1 image). The parts that matter for this post:
 
 - **Precision-hunt profile.** The legacy catch-all detector is off, and the six noisiest ones are review-only — they flag but never block. A finding that opens a PR needs to be *right*, so the profile optimises for precision over recall — and every finding gets a human review before it becomes a PR. That review is not infallible: the wine-cellar false positive still reached its maintainer, who corrected it in-thread, and it is published below as a miss.
 - **Fix generation, not just detection.** Detecting a hardcoded secret is easy; the `+168/−1` cabotage patch is the actual work, and it's the reason these PRs get merged instead of closed.

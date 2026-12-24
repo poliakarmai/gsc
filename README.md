@@ -31,7 +31,7 @@ findings outside them get an LLM-generated PoC only when a key is configured.
 
 **What makes it different:**
 
-- **73 detectors** (69 rules + 4 engines) across SAST, SCA, secrets and IaC — plus a YAML rule DSL.
+- **75 detectors** (71 rules + 4 engines) across SAST, SCA, secrets and IaC — plus a YAML rule DSL.
 - **PoC auto-generation** with a safe-exploitation gate: a finding ships with a runnable exploit template, not just a line number.
 - **Proof-of-Fix** — a patch is only accepted after the exploit stops firing in a sandbox.
 - **Self-learning** — detectors are re-scored nightly against a calibration network; noisy patterns are auto-deactivated at <30% TP. Federated feedback is privacy-first (`{tenant_hash, rule_id, tp, fp}` + DP noise).
@@ -198,7 +198,7 @@ and the other ~80 subcommands are in `gsc --help`.
 
 | Layer | Capabilities |
 |---|---|
-| **SAST** | 73 detectors (69 rules + 4 engines) across SAST · SCA · Secrets · IaC, YAML rule DSL, LLM triage with confidence scoring |
+| **SAST** | 75 detectors (71 rules + 4 engines) across SAST · SCA · Secrets · IaC, YAML rule DSL, LLM triage with confidence scoring |
 | **Proof** | PoC auto-generation — a working exploit per finding *(CLI `--with-poc`, MCP `get_poc`/`verify_finding`)* |
 | **Fix** | Proof-of-Fix — the patch is verified by re-running the exploit in a sandbox; self-healing CI (auto-PR) *(CLI, explicit flag required)* |
 | **Prioritisation** | EPSS + CISA KEV + ExploitDB (not raw CVSS), FSTEC BDU |
@@ -236,7 +236,7 @@ column names the module, not a path in this repository.
 
 GSC is an **engine + detectors + PoC**, not another wrapper around an LLM.
 
-- **From GSC:** 73 detectors, V3 scoring, FP filter, PoC/PoF, self-learning — closed IP in a Docker image.
+- **From GSC:** 75 detectors, V3 scoring, FP filter, PoC/PoF, self-learning — closed IP in a Docker image.
 - **From you:** an LLM key (any OpenAI-compatible one — DeepSeek/OpenRouter/GMI/local Ollama).
 
 Why that pays off for you:
@@ -249,7 +249,7 @@ Why that pays off for you:
 Besides BYO-LLM, GSC has a **closed learning loop with no LLM** (0 tokens, deterministic):
 
 ```
-scan → auto-label findings against the calibration network (13 projects: 9 clean + 4 vuln)
+scan → auto-label findings against the calibration network (21 projects: 9 clean + 12 vuln)
      → auto-deactivate noisy patterns (<30% TP)
      → top up ground truth from security feeds
      → federated feedback (private: only {tenant_hash, rule_id, tp, fp} + DP noise)
@@ -491,7 +491,7 @@ $ gsc scan . --ci --json
 
 **Чем отличается:**
 
-- **73 детектора** (69 правил + 4 движка) в SAST, SCA, secrets и IaC — плюс YAML rule DSL.
+- **75 детекторов** (71 правило + 4 движка) в SAST, SCA, secrets и IaC — плюс YAML rule DSL.
 - **Автогенерация PoC** с гейтом безопасной эксплуатации: находка идёт с готовым шаблоном эксплойта, а не с номером строки.
 - **Proof-of-Fix** — патч принимается только после того, как эксплойт перестаёт срабатывать в песочнице.
 - **Self-learning** — детекторы переоцениваются каждую ночь на калибровочной сети; шумные паттерны деактивируются при TP <30%. Federated-обратная связь privacy-first (`{tenant_hash, rule_id, tp, fp}` + DP-шум).
@@ -659,7 +659,7 @@ docker run --rm -v "$PWD:/repo:ro" ghcr.io/poliakarmai/gsc-scanner:v1 scan /repo
 
 | Слой | Возможности |
 |---|---|
-| **SAST** | 73 детектора (69 правил + 4 движка) в SAST · SCA · Secrets · IaC, YAML rule DSL, LLM-триаж с confidence scoring |
+| **SAST** | 75 детекторов (71 правило + 4 движка) в SAST · SCA · Secrets · IaC, YAML rule DSL, LLM-триаж с confidence scoring |
 | **Доказательство** | PoC auto-generation — рабочий эксплойт для находки *(CLI `--with-poc`, MCP `get_poc`/`verify_finding`)* |
 | **Исправление** | Proof-of-Fix — патч верифицируется перезапуском эксплойта в sandbox; self-healing CI (авто-PR) *(CLI, требует явного флага)* |
 | **Приоритизация** | EPSS + CISA KEV + ExploitDB (не сырой CVSS), БДУ ФСТЭК |
@@ -696,7 +696,7 @@ docker run --rm -v "$PWD:/repo:ro" ghcr.io/poliakarmai/gsc-scanner:v1 scan /repo
 
 GSC — это **движок + детекторы + PoC**, а не очередная обёртка над LLM.
 
-- **От GSC:** 73 детектора, V3-scoring, FP-фильтр, PoC/PoF, self-learning — закрытый IP в Docker-образе.
+- **От GSC:** 75 детекторов, V3-scoring, FP-фильтр, PoC/PoF, self-learning — закрытый IP в Docker-образе.
 - **От вас:** LLM-ключ (любой OpenAI-совместимый — DeepSeek/OpenRouter/GMI/локальный Ollama).
 
 Почему это выгодно вам:
@@ -709,7 +709,7 @@ GSC — это **движок + детекторы + PoC**, а не очеред
 Помимо BYO-LLM у GSC есть **замкнутый контур обучения без LLM** (0 токенов, детерминированный):
 
 ```
-скан → авто-разметка findings по calibration-сети (13 проектов: 9 clean + 4 vuln)
+скан → авто-разметка findings по calibration-сети (21 проект: 9 clean + 12 vuln)
      → авто-деактивация шумных паттернов (<30% TP)
      → пополнение эталонов из security-фидов
      → federated feedback (приватно: только {tenant_hash, rule_id, tp, fp} + DP-шум)

@@ -11,7 +11,7 @@ GSC замыкает петлю обучения, которую, по публ�
 ```
 скан репо
   → Ground-Truth Trainer: авто-разметка findings по calibration-сети
-    (13 проектов: 9 clean + 4 vuln = эталон TP/FP, без LLM)
+    (21 проект: 9 clean + 12 vuln = эталон TP/FP, без LLM)
   → авто-деактивация шумных паттернов (<30% TP при ≥10 вердиктах)
   → пополнение эталонов из security-фидов (crypto watchlist → bounty_examples)
   → federated submit/fetch (privacy-first, DP-noised: только {tenant_hash, rule_id, tp, fp})
