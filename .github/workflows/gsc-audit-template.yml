@@ -35,7 +35,7 @@ jobs:
           persist-credentials: false
 
       - name: GSC Security Audit
-        uses: poliakarmai/gsc@061d980a15ac24bbe314e1bafb00129c0d049215  # v1 (pinned SHA после перезаписи истории 2026-12-12)
+        uses: poliakarmai/gsc@7d6c68326605fe5573ede280b843517008fc646b  # v1 (pinned SHA после перезаписи истории 2026-12-12)
         with:
           path: '.'
           deep_scan: true
